@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none';">
+  <title>입찰 예외상황 레이더</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <circle cx="12" cy="12" r="4"></circle>
+              <line x1="12" y1="12" x2="18.36" y2="5.64"></line>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1 class="brand-title">입찰 예외상황 레이더</h1>
+            <p class="brand-subtitle">공공조달 이상징후·예외상황 로컬 점검 시스템</p>
+          </div>
+        </div>
+        <div class="security-badge" title="모든 연산은 브라우저 내부에서만 수행되며 외부로 데이터를 전송하지 않습니다.">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>로컬 PC 전용 · 외부 전송 없음</span>
+        </div>
+      </div>
+
+      <nav class="tab-nav" aria-label="주요 메뉴">
+        <div class="tab-list" role="tablist">
+          <button
+            type="button"
+            class="tab-button is-active"
+            role="tab"
+            id="tab-dashboard"
+            aria-selected="true"
+            aria-controls="panel-dashboard"
+            data-tab="dashboard"
+          >
+            <span class="tab-num">01</span>
+            <span>예외 대시보드</span>
+          </button>
+          <button
+            type="button"
+            class="tab-button"
+            role="tab"
+            id="tab-lookup"
+            aria-selected="false"
+            aria-controls="panel-lookup"
+            data-tab="lookup"
+            tabindex="-1"
+          >
+            <span class="tab-num">02</span>
+            <span>공고 리스크 조회</span>
+          </button>
+          <button
+            type="button"
+            class="tab-button"
+            role="tab"
+            id="tab-timeline"
+            aria-selected="false"
+            aria-controls="panel-timeline"
+            data-tab="timeline"
+            tabindex="-1"
+          >
+            <span class="tab-num">03</span>
+            <span>사례 타임라인</span>
+          </button>
+          <button
+            type="button"
+            class="tab-button"
+            role="tab"
+            id="tab-calendar"
+            aria-selected="false"
+            aria-controls="panel-calendar"
+            data-tab="calendar"
+            tabindex="-1"
+          >
+            <span class="tab-num">04</span>
+            <span>시스템 장애 의심일 캘린더</span>
+          </button>
+          <button
+            type="button"
+            class="tab-button"
+            role="tab"
+            id="tab-check"
+            aria-selected="false"
+            aria-controls="panel-check"
+            data-tab="check"
+            tabindex="-1"
+          >
+            <span class="tab-num">05</span>
+            <span>전자 리스크 점검</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="main-content">
+      <section class="data-loader-bar" aria-label="조달데이터허브 CSV 파일 불러오기">
+        <div class="loader-header">
+          <div>
+            <h2 class="loader-title">조달데이터허브 CSV 불러오기</h2>
+            <p class="loader-desc">UTF-16 LE 인코딩 CSV 파일을 선택하면 브라우저 내부에서 즉시 필터링·연결·예외 탐지를 수행합니다. 011R은 낙찰자 버전과 전체 투찰자 버전을 각각 또는 함께 불러올 수 있습니다.</p>
+          </div>
+          <div class="loader-status-pill" id="loader-overall-status">파일을 선택해 주세요</div>
+        </div>
+
+        <div class="loader-controls loader-controls--3col">
+          <div class="file-picker-card" id="card-file-notice">
+            <div class="file-picker-meta">
+              <span class="file-kind-badge">010R · 기준(Left)</span>
+              <strong class="file-picker-title">입찰공고 내역</strong>
+              <span class="file-name-text" id="notice-file-name">선택된 파일 없음</span>
+            </div>
+            <label class="file-select-btn" for="input-notice-csv">
+              <span>파일 선택</span>
+              <input type="file" id="input-notice-csv" accept=".csv,text/csv" hidden>
+            </label>
+          </div>
+
+          <div class="file-picker-card" id="card-file-bid">
+            <div class="file-picker-meta">
+              <span class="file-kind-badge">011R · 낙찰/계약</span>
+              <strong class="file-picker-title">기업별 투찰 및 계약내역</strong>
+              <span class="file-name-text" id="bid-file-name">선택된 파일 없음 (낙찰자/전체 모두 가능)</span>
+            </div>
+            <label class="file-select-btn" for="input-bid-csv">
+              <span>파일 선택</span>
+              <input type="file" id="input-bid-csv" accept=".csv,text/csv" hidden>
+            </label>
+          </div>
+
+          <div class="file-picker-card" id="card-file-bid-all">
+            <div class="file-picker-meta">
+              <span class="file-kind-badge file-kind-badge--optional">011R · 전체투찰자(선택)</span>
+              <strong class="file-picker-title">전체 투찰자 버전</strong>
+              <span class="file-name-text" id="bid-all-file-name">선택된 파일 없음 (1:N 부적격·전체투찰 병합)</span>
+            </div>
+            <label class="file-select-btn" for="input-bid-all-csv">
+              <span>파일 선택</span>
+              <input type="file" id="input-bid-all-csv" accept=".csv,text/csv" hidden>
+            </label>
+          </div>
+        </div>
+
+        <div class="pipeline-summary" id="pipeline-summary" hidden>
+          <div class="summary-chip">
+            <span class="summary-chip-label">입찰공고 내역 ('청소' 포함 · '청소년' 제외)</span>
+            <strong class="summary-chip-value" id="summary-notice-counts">-</strong>
+          </div>
+          <div class="summary-chip">
+            <span class="summary-chip-label">투찰·계약내역 ('청소' 포함 · '청소년' 제외)</span>
+            <strong class="summary-chip-value" id="summary-bid-counts">-</strong>
+          </div>
+          <div class="summary-chip">
+            <span class="summary-chip-label">입찰공고번호 Left Join 결과</span>
+            <strong class="summary-chip-value" id="summary-join-counts">-</strong>
+          </div>
+        </div>
+
+        <div class="loader-error" id="loader-error" role="alert" hidden></div>
+      </section>
+
+      <section
+        class="tab-panel is-active"
+        id="panel-dashboard"
+        role="tabpanel"
+        aria-labelledby="tab-dashboard"
+        data-panel="dashboard"
+      >
+        <div class="panel-card" id="dashboard-empty-state">
+          <h2 class="panel-title">예외 대시보드</h2>
+          <p class="panel-status">상단에서 입찰공고 내역과 기업별 투찰 및 계약내역 CSV 파일을 선택하면 분석 결과가 표시됩니다.</p>
+        </div>
+
+        <div class="dashboard-content" id="dashboard-content" hidden>
+          <section class="overview-strip" aria-label="분석 요약">
+            <div class="overview-card">
+              <span class="overview-label">분석 대상 공고</span>
+              <strong class="overview-value" id="kpi-total-records">0건</strong>
+              <span class="overview-sub" id="kpi-private-excluded">수의계약 R1·R5·R6 제외</span>
+            </div>
+            <div class="overview-card overview-card--alert">
+              <span class="overview-label">예외 탐지 공고</span>
+              <strong class="overview-value" id="kpi-exception-records">0건</strong>
+              <span class="overview-sub" id="kpi-exception-rate">전체의 0.0%</span>
+            </div>
+            <div class="overview-card">
+              <span class="overview-label">심각도 '높음' 예외 공고</span>
+              <strong class="overview-value overview-value--high" id="kpi-total-tags">0건</strong>
+              <span class="overview-sub" id="kpi-severity-sub">중간 0건 · 참고 0건</span>
+            </div>
+            <div class="overview-card">
+              <span class="overview-label">정상(예외 미탐지) 공고</span>
+              <strong class="overview-value" id="kpi-clean-records">0건</strong>
+              <span class="overview-sub" id="kpi-r1-undetermined">R1 판단불가 0건</span>
+            </div>
+          </section>
+
+          <section class="rule-summary-section" aria-label="규칙별 탐지 건수">
+            <div class="section-heading-row">
+              <h2 class="section-heading">규칙별 탐지 건수</h2>
+              <span class="section-hint">행을 클릭하면 샘플 5건이 펼쳐집니다. 심각도: 높음(결과를 뒤집는 예외) · 중간(경쟁·가격 변동) · 참고(절차상 변동)</span>
+            </div>
+            <div class="table-scroll-wrap">
+              <table class="rule-summary-table">
+                <thead>
+                  <tr>
+                    <th scope="col">규칙</th>
+                    <th scope="col">규칙명</th>
+                    <th scope="col">축</th>
+                    <th scope="col">심각도</th>
+                    <th scope="col">교안 근거</th>
+                    <th scope="col" class="col-num">건수</th>
+                    <th scope="col" class="col-num">비율</th>
+                  </tr>
+                </thead>
+                <tbody id="rule-summary-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="axes-section" aria-label="3축별·규칙별 탐지 현황">
+            <div class="section-heading-row">
+              <h2 class="section-heading">3축별 · 규칙별 예외 건수</h2>
+              <span class="section-hint">규칙 카드를 클릭하면 아래 예외 목록 표가 해당 태그로 필터링됩니다.</span>
+            </div>
+            <div class="axes-grid" id="axes-grid"></div>
+          </section>
+
+          <section class="exception-table-section" aria-label="예외 건 목록">
+            <div class="table-toolbar">
+              <div class="table-heading-wrap">
+                <h2 class="section-heading">예외 건 목록</h2>
+                <span class="table-count-badge" id="table-filtered-count">0건</span>
+              </div>
+              <div class="table-search-wrap">
+                <label class="sr-only" for="exception-search-input">공고번호·공고명·수요기관 검색</label>
+                <input
+                  type="search"
+                  id="exception-search-input"
+                  class="table-search-input"
+                  placeholder="공고번호, 공고명, 수요기관 검색..."
+                >
+              </div>
+            </div>
+
+            <div class="tag-filter-bar" id="tag-filter-bar" role="group" aria-label="태그별 필터"></div>
+
+            <div class="table-scroll-wrap">
+              <table class="exception-table">
+                <thead>
+                  <tr>
+                    <th scope="col" class="col-notice-no">공고번호</th>
+                    <th scope="col" class="col-notice-name">공고명</th>
+                    <th scope="col" class="col-org">수요기관</th>
+                    <th scope="col" class="col-tags">태그</th>
+                    <th scope="col" class="col-evidence">근거값</th>
+                  </tr>
+                </thead>
+                <tbody id="exception-table-body"></tbody>
+              </table>
+            </div>
+
+            <div class="table-pagination" id="table-pagination" hidden>
+              <div class="pagination-info" id="pagination-info"></div>
+              <div class="pagination-actions">
+                <button type="button" class="page-btn" id="btn-prev-page">이전</button>
+                <button type="button" class="page-btn" id="btn-next-page">다음</button>
+                <button type="button" class="page-btn page-btn--secondary" id="btn-toggle-all">전체 보기</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section
+        class="tab-panel"
+        id="panel-lookup"
+        role="tabpanel"
+        aria-labelledby="tab-lookup"
+        data-panel="lookup"
+        hidden
+      >
+        <div class="feature-card">
+          <div class="feature-head">
+            <h2 class="panel-title-sm">공고 리스크 조회</h2>
+            <p class="feature-desc">수요기관명 또는 입찰공고번호를 입력하면, 그 기관의 과거 예외 발생률을 전체 평균과 비교해 "주의 신호"를 보여줍니다.</p>
+          </div>
+          <div class="lookup-bar">
+            <input type="search" id="lookup-input" class="table-search-input lookup-input" list="lookup-org-list" placeholder="예: 화성시, R26BK01255156">
+            <datalist id="lookup-org-list"></datalist>
+            <button type="button" class="file-select-btn" id="lookup-btn">조회</button>
+          </div>
+          <div id="lookup-result" class="lookup-result">
+            <p class="feature-empty">먼저 상단에서 CSV 파일을 불러와 주세요.</p>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="tab-panel"
+        id="panel-timeline"
+        role="tabpanel"
+        aria-labelledby="tab-timeline"
+        data-panel="timeline"
+        hidden
+      >
+        <div class="feature-card">
+          <div class="feature-head">
+            <h2 class="panel-title-sm">사례 타임라인</h2>
+            <p class="feature-desc">예외 공고 1건이 공고 → 변경·취소 → 개찰 → 낙찰 → 계약 중 어느 단계에서 꺾였는지 보여줍니다. 전체 투찰자 파일을 함께 불러오면 상위 순위 업체와 부적격 사유까지 표시됩니다.</p>
+          </div>
+          <div class="lookup-bar">
+            <select id="timeline-select" class="table-search-input lookup-input"></select>
+          </div>
+          <div id="timeline-result">
+            <p class="feature-empty">먼저 상단에서 CSV 파일을 불러와 주세요.</p>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="tab-panel"
+        id="panel-calendar"
+        role="tabpanel"
+        aria-labelledby="tab-calendar"
+        data-panel="calendar"
+        hidden
+      >
+        <div class="feature-card">
+          <div class="feature-head">
+            <h2 class="panel-title-sm">정정·취소 집중일 캘린더 <span class="mini-badge mini-badge--estimate">추정</span></h2>
+            <p class="feature-desc">날짜별로 변경공고·취소공고를 낸 서로 다른 기관 수를 셉니다. 평소보다 크게 몰린 날(평균 + 2σ, 최소 5개 기관)을 시스템 장애 의심일로 표시합니다. 연말·연초 예산 일정 등 다른 원인일 수 있으므로 "추정"입니다.</p>
+          </div>
+          <div id="calendar-summary" class="calendar-summary"></div>
+          <div id="calendar-grid" class="calendar-months">
+            <p class="feature-empty">먼저 상단에서 CSV 파일을 불러와 주세요.</p>
+          </div>
+          <div id="calendar-day-detail" class="calendar-day-detail" hidden></div>
+        </div>
+      </section>
+
+      <section
+        class="tab-panel"
+        id="panel-check"
+        role="tabpanel"
+        aria-labelledby="tab-check"
+        data-panel="check"
+        hidden
+      >
+        <div class="check-grid">
+          <div class="feature-card">
+            <div class="feature-head">
+              <h2 class="panel-title-sm">투찰금액 검증기 <span class="rule-code">E2</span></h2>
+              <p class="feature-desc">투찰 직전에 금액을 넣어 자릿수·범위 실수를 잡습니다. 입찰금액 오류로 취소 신청하면 해당 입찰서는 무효이며 그 입찰에 다시 참여할 수 없습니다(전자조달법 시행령 제5조⑤).</p>
+            </div>
+            <div class="form-grid">
+              <label>기초금액(원)<input type="text" inputmode="numeric" id="chk-base" class="form-input" placeholder="예: 193,856,300"></label>
+              <label>적용 법령
+                <select id="chk-law" class="form-input">
+                  <option value="2">국가계약법 (±2%)</option>
+                  <option value="3" selected>지방계약법 (±3%)</option>
+                </select>
+              </label>
+              <label>낙찰하한율(%)<input type="text" inputmode="decimal" id="chk-floor" class="form-input" placeholder="예: 87.745"></label>
+              <label>내 투찰금액(원)<input type="text" inputmode="numeric" id="chk-bid" class="form-input" placeholder="예: 170,662,800"></label>
+            </div>
+            <div id="chk-result" class="chk-result"></div>
+            <div id="chk-data-note" class="chk-data-note"></div>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-head">
+              <h2 class="panel-title-sm">인증서 만료 D-day <span class="rule-code">E4</span></h2>
+              <p class="feature-desc">사업자 공동인증서와 입찰대리인 개인 인증수단의 만료일을 넣어 두세요(6강 사용자 인증). 이 브라우저에만 저장됩니다.</p>
+            </div>
+            <div class="form-grid form-grid--2">
+              <label>사업자 공동인증서 만료일<input type="date" id="cert-biz" class="form-input"></label>
+              <label>입찰대리인 인증수단 만료일<input type="date" id="cert-agent" class="form-input"></label>
+            </div>
+            <div id="cert-result" class="chk-result"></div>
+          </div>
+
+          <div class="feature-card feature-card--wide">
+            <div class="feature-head">
+              <h2 class="panel-title-sm">투찰 전 전자 리스크 체크리스트</h2>
+              <p class="feature-desc">공공데이터에는 남지 않는 우리 업체 쪽 전자적 리스크입니다. 체크 상태는 이 브라우저에만 저장됩니다.</p>
+            </div>
+            <ul class="checklist" id="checklist"></ul>
+            <div class="checklist-progress" id="checklist-progress"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <div class="footer-inner">
+        <span>입찰 예외상황 레이더</span>
+        <span class="footer-divider" aria-hidden="true">|</span>
+        <span>모든 데이터 분석 및 처리는 사용자 PC 내에서만 실행됩니다.</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="./rules.js" defer></script>
+  <script src="./app.js" defer></script>
+  <script src="./features.js" defer></script>
+</body>
+</html>
